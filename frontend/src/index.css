@@ -1,0 +1,418 @@
+/* TravelBudget Pro — Global Theme Architecture (Light/Dark + Accent Palettes + Indic Font Support) */
+
+:root,
+[data-theme="light"] {
+  --tb-primary: #2563eb;
+  --tb-primary-dark: #1d4ed8;
+  --tb-primary-rgb: 37, 99, 235;
+  --tb-primary-soft: rgba(37, 99, 235, 0.12);
+  --tb-accent: #0284c7;
+
+  --tb-bg: #f1f5f9;
+  --tb-surface: #ffffff;
+  --tb-surface-alt: #f8fafc;
+  --tb-text: #1e293b;
+  --tb-text-muted: #64748b;
+  --tb-border: #e2e8f0;
+  --tb-sidebar: #0f172a;
+  --tb-sidebar-text: #cbd5e1;
+  --tb-sidebar-hover: rgba(255, 255, 255, 0.08);
+  --tb-card-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  --tb-input-bg: #ffffff;
+  --tb-input-border: #cbd5e1;
+
+  --bs-primary: var(--tb-primary);
+  --bs-primary-rgb: var(--tb-primary-rgb);
+  --bs-link-color: var(--tb-primary);
+  --bs-link-hover-color: var(--tb-primary-dark);
+}
+
+[data-theme="dark"] {
+  --tb-bg: #0b1120;
+  --tb-surface: #111827;
+  --tb-surface-alt: #1e293b;
+  --tb-text: #f1f5f9;
+  --tb-text-muted: #94a3b8;
+  --tb-border: #293548;
+  --tb-sidebar: #090e1a;
+  --tb-sidebar-text: #cbd5e1;
+  --tb-sidebar-hover: rgba(255, 255, 255, 0.08);
+  --tb-card-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --tb-input-bg: #1e293b;
+  --tb-input-border: #334155;
+
+  --bs-body-bg: var(--tb-bg);
+  --bs-body-color: var(--tb-text);
+  --bs-secondary-color: var(--tb-text-muted);
+  --bs-border-color: var(--tb-border);
+  --bs-card-bg: var(--tb-surface);
+  --bs-modal-bg: var(--tb-surface);
+  --bs-dropdown-bg: var(--tb-surface);
+}
+
+/* Accent Color Palettes */
+[data-accent="blue"] {
+  --tb-primary: #2563eb;
+  --tb-primary-dark: #1d4ed8;
+  --tb-primary-rgb: 37, 99, 235;
+  --tb-primary-soft: rgba(37, 99, 235, 0.12);
+  --tb-accent: #0284c7;
+}
+
+[data-accent="green"] {
+  --tb-primary: #16a34a;
+  --tb-primary-dark: #15803d;
+  --tb-primary-rgb: 22, 163, 74;
+  --tb-primary-soft: rgba(22, 163, 74, 0.12);
+  --tb-accent: #10b981;
+}
+
+[data-accent="purple"] {
+  --tb-primary: #7c3aed;
+  --tb-primary-dark: #6d28d9;
+  --tb-primary-rgb: 124, 58, 237;
+  --tb-primary-soft: rgba(124, 58, 237, 0.12);
+  --tb-accent: #8b5cf6;
+}
+
+[data-accent="orange"] {
+  --tb-primary: #ea580c;
+  --tb-primary-dark: #c2410c;
+  --tb-primary-rgb: 234, 88, 12;
+  --tb-primary-soft: rgba(234, 88, 12, 0.12);
+  --tb-accent: #f97316;
+}
+
+[data-accent="teal"] {
+  --tb-primary: #0f766e;
+  --tb-primary-dark: #0d5c56;
+  --tb-primary-rgb: 15, 118, 110;
+  --tb-primary-soft: rgba(15, 118, 110, 0.12);
+  --tb-accent: #14b8a6;
+}
+
+[data-accent="rose"] {
+  --tb-primary: #e11d48;
+  --tb-primary-dark: #be123c;
+  --tb-primary-rgb: 225, 29, 72;
+  --tb-primary-soft: rgba(225, 29, 72, 0.12);
+  --tb-accent: #f43f5e;
+}
+
+body {
+  font-family: 'Inter', 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari',
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--tb-bg);
+  color: var(--tb-text);
+  margin: 0;
+  line-height: 1.55;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Ensure Indic scripts (Telugu / Hindi) never clip in buttons, badges, nav links, or headings */
+button,
+.btn,
+.nav-link,
+.badge,
+.form-label,
+.form-control,
+.form-select,
+h1, h2, h3, h4, h5, h6 {
+  line-height: 1.45;
+}
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 260px;
+  background: var(--tb-sidebar);
+  color: #e2e8f0;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease, background-color 0.2s ease;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.sidebar .nav-link {
+  color: var(--tb-sidebar-text);
+  border-radius: 8px;
+  padding: 0.65rem 0.9rem;
+  margin-bottom: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+  white-space: normal;
+  word-break: break-word;
+  transition: all 0.15s ease;
+}
+
+.sidebar .nav-link:hover {
+  background: var(--tb-sidebar-hover);
+  color: #ffffff;
+}
+
+.sidebar .nav-link.active {
+  background: var(--tb-primary);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(var(--tb-primary-rgb), 0.35);
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  background: var(--tb-surface);
+  color: var(--tb-text);
+  border-bottom: 1px solid var(--tb-border);
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.card-modern {
+  border: 1px solid var(--tb-border);
+  border-radius: 12px;
+  box-shadow: var(--tb-card-shadow);
+  background: var(--tb-surface);
+  color: var(--tb-text);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.kpi-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Primary & Accent Buttons */
+.btn-teal,
+.btn-primary {
+  background-color: var(--tb-primary) !important;
+  border-color: var(--tb-primary) !important;
+  color: #ffffff !important;
+}
+
+.btn-teal:hover,
+.btn-teal:focus,
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--tb-primary-dark) !important;
+  border-color: var(--tb-primary-dark) !important;
+  color: #ffffff !important;
+}
+
+.btn-outline-primary {
+  color: var(--tb-primary) !important;
+  border-color: var(--tb-primary) !important;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
+  background-color: var(--tb-primary) !important;
+  border-color: var(--tb-primary) !important;
+  color: #ffffff !important;
+}
+
+.text-primary {
+  color: var(--tb-primary) !important;
+}
+
+.bg-primary {
+  background-color: var(--tb-primary) !important;
+}
+
+.border-primary {
+  border-color: var(--tb-primary) !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--tb-primary);
+  box-shadow: 0 0 0 0.2rem rgba(var(--tb-primary-rgb), 0.25);
+}
+
+.form-check-input:checked {
+  background-color: var(--tb-primary);
+  border-color: var(--tb-primary);
+}
+
+/* Theme Swatch Selector */
+.theme-swatch-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  border: 2px solid var(--tb-border);
+  background: var(--tb-surface);
+  color: var(--tb-text);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  width: 100%;
+  text-align: left;
+}
+
+.theme-swatch-btn:hover {
+  border-color: var(--tb-primary);
+}
+
+.theme-swatch-btn.active {
+  border-color: var(--tb-primary);
+  background: var(--tb-primary-soft);
+}
+
+.theme-swatch-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.15);
+}
+
+/* Dark Mode Overrides for Bootstrap Surfaces, Inputs, Tables, Modals, Alerts, and Leaflet Popups */
+[data-theme="dark"] .card,
+[data-theme="dark"] .modal-content,
+[data-theme="dark"] .dropdown-menu,
+[data-theme="dark"] .list-group-item {
+  background-color: var(--tb-surface);
+  color: var(--tb-text);
+  border-color: var(--tb-border);
+}
+
+[data-theme="dark"] .list-group-item-action:hover {
+  background-color: var(--tb-surface-alt);
+  color: var(--tb-text);
+}
+
+[data-theme="dark"] .list-group-item.active {
+  background-color: var(--tb-primary);
+  border-color: var(--tb-primary);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select {
+  background-color: var(--tb-input-bg);
+  color: var(--tb-text);
+  border-color: var(--tb-input-border);
+}
+
+[data-theme="dark"] .form-control::placeholder {
+  color: #64748b;
+}
+
+[data-theme="dark"] .text-dark {
+  color: var(--tb-text) !important;
+}
+
+[data-theme="dark"] .text-muted,
+[data-theme="dark"] .text-secondary {
+  color: var(--tb-text-muted) !important;
+}
+
+[data-theme="dark"] .bg-light {
+  background-color: var(--tb-surface-alt) !important;
+  color: var(--tb-text) !important;
+}
+
+[data-theme="dark"] .badge.bg-light {
+  background-color: var(--tb-surface-alt) !important;
+  color: var(--tb-text) !important;
+  border-color: var(--tb-border) !important;
+}
+
+[data-theme="dark"] .alert-light {
+  background-color: var(--tb-surface-alt);
+  color: var(--tb-text);
+  border-color: var(--tb-border);
+}
+
+[data-theme="dark"] .btn-outline-dark {
+  color: #e2e8f0;
+  border-color: #475569;
+}
+
+[data-theme="dark"] .btn-outline-dark:hover {
+  background-color: #334155;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .btn-outline-secondary {
+  color: #cbd5e1;
+  border-color: #475569;
+}
+
+[data-theme="dark"] .btn-outline-secondary:hover {
+  background-color: #334155;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .border,
+[data-theme="dark"] .border-top,
+[data-theme="dark"] .border-bottom {
+  border-color: var(--tb-border) !important;
+}
+
+[data-theme="dark"] .table {
+  --bs-table-bg: var(--tb-surface);
+  --bs-table-color: var(--tb-text);
+  --bs-table-border-color: var(--tb-border);
+  color: var(--tb-text);
+}
+
+[data-theme="dark"] .nav-tabs .nav-link {
+  color: var(--tb-text-muted);
+}
+
+[data-theme="dark"] .nav-tabs .nav-link.active {
+  background-color: var(--tb-surface-alt);
+  color: var(--tb-text);
+  border-color: var(--tb-border);
+}
+
+[data-theme="dark"] .leaflet-popup-content-wrapper,
+[data-theme="dark"] .leaflet-popup-tip {
+  background-color: var(--tb-surface);
+  color: var(--tb-text);
+}
+
+@media (max-width: 991.98px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1050;
+    transform: translateX(-100%);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    z-index: 1040;
+  }
+}
