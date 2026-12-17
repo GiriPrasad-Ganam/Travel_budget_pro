@@ -31,6 +31,7 @@ def initialize_firebase() -> Optional[firebase_admin.App]:
     creds_json = os.getenv("FIREBASE_CREDENTIALS_JSON", "").strip()
     creds_path = os.getenv("FIREBASE_CREDENTIALS_PATH", "").strip()
     project_id = os.getenv("FIREBASE_PROJECT_ID", "").strip() or None
+    render_secret_path = "/etc/secrets/serviceAccountKey.json"
 
     try:
         if creds_json:
@@ -42,17 +43,24 @@ def initialize_firebase() -> Optional[firebase_admin.App]:
             logger.info("Firebase Admin initialized from FIREBASE_CREDENTIALS_JSON.")
             return _firebase_app
 
-        if creds_path and os.path.exists(creds_path):
-            cred = credentials.Certificate(creds_path)
-            _firebase_app = firebase_admin.initialize_app(
-                cred, {"projectId": project_id} if project_id else None
-            )
-            logger.info("Firebase Admin initialized from %s.", creds_path)
-            return _firebase_app
+        candidate_paths = []
+        if creds_path:
+            candidate_paths.append(creds_path)
+        if os.path.exists(render_secret_path) and render_secret_path not in candidate_paths:
+            candidate_paths.append(render_secret_path)
+
+        for path in candidate_paths:
+            if os.path.exists(path):
+                cred = credentials.Certificate(path)
+                _firebase_app = firebase_admin.initialize_app(
+                    cred, {"projectId": project_id} if project_id else None
+                )
+                logger.info("Firebase Admin initialized from %s.", path)
+                return _firebase_app
 
         logger.warning(
-            "Firebase credentials not found. Set FIREBASE_CREDENTIALS_PATH or "
-            "FIREBASE_CREDENTIALS_JSON in backend/.env."
+            "Firebase credentials not found. Set FIREBASE_CREDENTIALS_PATH "
+            "(e.g. /etc/secrets/serviceAccountKey.json on Render) or FIREBASE_CREDENTIALS_JSON."
         )
         return None
     except Exception as exc:
