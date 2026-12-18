@@ -122,7 +122,15 @@
     "weakPassword": "पासवर्ड बहुत कमजोर है। कृपया कम से कम 6 अक्षरों का मजबूत पासवर्ड चुनें।",
     "resetCompletionFailed": "पासवर्ड रीसेट नहीं किया जा सका। लिंक अमान्य या समाप्त हो सकता है।",
     "backToSignIn": "साइन इन पर वापस जाएँ",
-    "verifyingSession": "सत्र की जाँच हो रही है..."
+    "verifyingSession": "सत्र की जाँच हो रही है...",
+    "invalidCredential": "ईमेल या पासवर्ड गलत है, या इस ईमेल से अभी कोई Email/Password खाता पंजीकृत नहीं है। कृपया विवरण जांचें, \"Forgot password?\" पर क्लिक करें या नया खाता बनाएँ।",
+    "userDisabled": "यह खाता अक्षम कर दिया गया है। कृपया सहायता से संपर्क करें।",
+    "tooManyRequests": "बहुत अधिक असफल साइन-इन प्रयास। कृपया कुछ मिनट प्रतीक्षा करें या अपना पासवर्ड रीसेट करें।",
+    "networkError": "Firebase Authentication से संपर्क करते समय नेटवर्क त्रुटि हुई। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।",
+    "emailInUse": "इस ईमेल से पहले से ही एक खाता मौजूद है। साइन इन करें या अपना पासवर्ड रीसेट करें।",
+    "emailSignInDisabled": "Firebase Authentication सेटिंग्स में Email/Password साइन-इन सक्षम नहीं है।",
+    "unauthorizedDomain": "यह डोमेन Firebase Authentication में अधिकृत नहीं है। कृपया Firebase Console -> Authentication -> Settings -> Authorized domains में इसे जोड़ें।",
+    "invalidApiKey": "Firebase API कुंजी कॉन्फ़िगरेशन अमान्य है। परिनियोजन सेटिंग्स में VITE_FIREBASE_API_KEY की जाँच करें।"
   },
   "dashboard": {
     "title": "डैशबोर्ड अवलोकन",

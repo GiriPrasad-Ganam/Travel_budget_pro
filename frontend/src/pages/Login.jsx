@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import { useAuth } from '../context/AuthContext';
+import { getFirebaseAuthErrorMessage } from '../services/firebaseAuth';
 
 export default function Login() {
   const { t } = useTranslation();
@@ -27,7 +28,7 @@ export default function Login() {
       await login(email.trim(), password);
       navigate('/');
     } catch (err) {
-      setError(err.message || t('auth.signInFailed'));
+      setError(getFirebaseAuthErrorMessage(err, t, 'auth.signInFailed'));
     } finally {
       setSubmitting(false);
     }
@@ -97,7 +98,18 @@ export default function Login() {
           </Form.Group>
 
           <div className="d-flex justify-content-end mb-3">
-            <Button variant="link" size="sm" className="p-0" onClick={() => setShowReset(true)}>
+            <Button
+              variant="link"
+              size="sm"
+              className="p-0"
+              onClick={() => {
+                setResetMessage('');
+                if (!resetEmail && email.trim()) {
+                  setResetEmail(email.trim());
+                }
+                setShowReset(true);
+              }}
+            >
               {t('auth.forgotPassword')}
             </Button>
           </div>

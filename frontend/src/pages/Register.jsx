@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import { useAuth } from '../context/AuthContext';
+import { getFirebaseAuthErrorMessage } from '../services/firebaseAuth';
 
 export default function Register() {
   const { t } = useTranslation();
@@ -34,7 +35,7 @@ export default function Register() {
       await register(email.trim(), password, displayName.trim());
       navigate('/');
     } catch (err) {
-      setError(err.message || t('auth.registerFailed'));
+      setError(getFirebaseAuthErrorMessage(err, t, 'auth.registerFailed'));
     } finally {
       setSubmitting(false);
     }

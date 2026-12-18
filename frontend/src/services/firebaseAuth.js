@@ -25,16 +25,18 @@ function ensureAuth() {
 
 export async function registerUser(email, password, displayName) {
   const firebaseAuth = ensureAuth();
-  const cred = await createUserWithEmailAndPassword(firebaseAuth, email, password);
-  if (displayName) {
-    await updateProfile(cred.user, { displayName });
+  const cleanEmail = String(email || '').trim();
+  const cred = await createUserWithEmailAndPassword(firebaseAuth, cleanEmail, password);
+  if (displayName && String(displayName).trim()) {
+    await updateProfile(cred.user, { displayName: String(displayName).trim() });
   }
   return cred.user;
 }
 
 export async function loginUser(email, password) {
   const firebaseAuth = ensureAuth();
-  const cred = await signInWithEmailAndPassword(firebaseAuth, email, password);
+  const cleanEmail = String(email || '').trim();
+  const cred = await signInWithEmailAndPassword(firebaseAuth, cleanEmail, password);
   return cred.user;
 }
 
@@ -45,22 +47,57 @@ export async function logoutUser() {
 
 export async function resetPassword(email) {
   const firebaseAuth = ensureAuth();
+  const cleanEmail = String(email || '').trim();
   const actionCodeSettings = {
     url: `${window.location.origin}/reset-password`,
     handleCodeInApp: true,
   };
   try {
-    await sendPasswordResetEmail(firebaseAuth, email, actionCodeSettings);
+    await sendPasswordResetEmail(firebaseAuth, cleanEmail, actionCodeSettings);
   } catch (err) {
     // Do not reveal whether an email address is registered
     if (err?.code === 'auth/user-not-found') {
       return;
     }
-    if (err?.code === 'auth/unauthorized-continue-uri' || err?.code === 'auth/invalid-continue-uri') {
-      await sendPasswordResetEmail(firebaseAuth, email);
+    if (
+      err?.code === 'auth/unauthorized-continue-uri' ||
+      err?.code === 'auth/invalid-continue-uri' ||
+      err?.code === 'auth/unauthorized-domain'
+    ) {
+      await sendPasswordResetEmail(firebaseAuth, cleanEmail);
       return;
     }
     throw err;
+  }
+}
+
+export function getFirebaseAuthErrorMessage(err, t, fallbackKey = 'auth.signInFailed') {
+  const code = err?.code || '';
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return t('auth.invalidCredential');
+    case 'auth/invalid-email':
+      return t('auth.invalidEmail');
+    case 'auth/user-disabled':
+      return t('auth.userDisabled');
+    case 'auth/too-many-requests':
+      return t('auth.tooManyRequests');
+    case 'auth/network-request-failed':
+      return t('auth.networkError');
+    case 'auth/email-already-in-use':
+      return t('auth.emailInUse');
+    case 'auth/weak-password':
+      return t('auth.weakPassword');
+    case 'auth/operation-not-allowed':
+      return t('auth.emailSignInDisabled');
+    case 'auth/unauthorized-domain':
+      return t('auth.unauthorizedDomain');
+    case 'auth/invalid-api-key':
+      return t('auth.invalidApiKey');
+    default:
+      return err?.message || t(fallbackKey);
   }
 }
 

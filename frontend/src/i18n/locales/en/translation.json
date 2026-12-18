@@ -122,7 +122,15 @@
     "weakPassword": "Password is too weak. Please choose a stronger password (at least 6 characters).",
     "resetCompletionFailed": "Unable to reset password. The link may be invalid or expired.",
     "backToSignIn": "Back to Sign In",
-    "verifyingSession": "Verifying session..."
+    "verifyingSession": "Verifying session...",
+    "invalidCredential": "Invalid email or password, or no Email/Password account exists for this email yet. Check your details, click \"Forgot password?\", or create a new account.",
+    "userDisabled": "This account has been disabled. Please contact support.",
+    "tooManyRequests": "Too many unsuccessful sign-in attempts. Please wait a few minutes or reset your password.",
+    "networkError": "Network error while contacting Firebase Authentication. Check your connection and try again.",
+    "emailInUse": "An account with this email already exists. Try signing in or resetting your password.",
+    "emailSignInDisabled": "Email/Password sign-in is not enabled in Firebase Authentication settings.",
+    "unauthorizedDomain": "This domain is not authorized in Firebase Authentication. Add this site under Firebase Console -> Authentication -> Settings -> Authorized domains.",
+    "invalidApiKey": "Firebase API key configuration is invalid. Verify VITE_FIREBASE_API_KEY in deployment settings."
   },
   "dashboard": {
     "title": "Dashboard Overview",
