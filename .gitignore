@@ -26,6 +26,7 @@ frontend/dist/
 frontend/.vite/
 
 # Logs & OS / IDE
+.firebase/
 *.log
 .DS_Store
 Thumbs.db

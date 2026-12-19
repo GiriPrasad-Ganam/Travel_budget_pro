@@ -753,8 +753,15 @@
   },
   "locations": {
     "searching": "Searching locations...",
-    "noResults": "No matching locations found. Try another city, airport, or station.",
+    "noResults": "No locations found. Try another city, airport, or station.",
     "searchError": "Location search failed. Please check your connection and try again.",
     "selectSuggestionHint": "Select a location from the suggestions list."
+  },
+  "predictionStatus": {
+    "On Track": "On Track",
+    "Approaching Budget Limit": "Approaching Budget Limit",
+    "Expected Overspending": "Expected Overspending",
+    "Trip Not Started": "Trip Not Started",
+    "Insufficient Expense Data": "Insufficient Expense Data"
   }
 }

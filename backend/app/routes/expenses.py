@@ -85,8 +85,12 @@ def delete_user_expense(
     user: dict = Depends(get_current_user),
     db=Depends(get_db),
 ):
-    """Delete an expense."""
+    """Delete an expense and re-evaluate trip budget alerts."""
+    existing = expense_service.get_expense(db, user["uid"], expense_id)
+    if not existing:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Expense not found.")
     deleted = expense_service.delete_expense(db, user["uid"], expense_id)
     if not deleted:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Expense not found.")
+    _sync_alerts_for_trip(db, user, existing["tripId"])
     return {"message": "Expense deleted successfully.", "id": expense_id}

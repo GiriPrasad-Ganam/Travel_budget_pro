@@ -6,6 +6,7 @@ import BudgetCard from '../components/BudgetCard';
 import ExpenseCard from '../components/ExpenseCard';
 import Loading from '../components/Loading';
 import MapPreview from '../components/MapPreview';
+import SmartPredictorCard from '../components/SmartPredictorCard';
 import TripTypeSelector from '../components/TripTypeSelector';
 import { useActiveTrip } from '../context/ActiveTripContext';
 import { useTheme } from '../context/ThemeContext';
@@ -284,40 +285,7 @@ export default function TripDetails() {
               </div>
             </Card>
           )}
-          {budgetSummary && (
-            <Card className="card-modern p-3 mt-3">
-              <h6 className="fw-bold mb-2">{t('tripDetails.smartPredictor')}</h6>
-              <div className="row g-2 small">
-                <div className="col-6">
-                  <span className="text-muted">{t('tripDetails.daysTravelled')}</span>{' '}
-                  <strong>
-                    {formatNumber(budgetSummary.daysTravelled, language)} /{' '}
-                    {formatNumber(budgetSummary.totalDays, language)}
-                  </strong>
-                </div>
-                <div className="col-6">
-                  <span className="text-muted">{t('tripDetails.dailyAverage')}</span>{' '}
-                  <strong>
-                    {trip.currency} {formatNumber(budgetSummary.dailyAverage, language)}
-                  </strong>
-                </div>
-                <div className="col-6">
-                  <span className="text-muted">{t('tripDetails.predictedFinal')}</span>{' '}
-                  <strong>
-                    {budgetSummary.predictedFinalExpense !== null
-                      ? `${trip.currency} ${formatNumber(budgetSummary.predictedFinalExpense, language)}`
-                      : t('tripDetails.notStarted')}
-                  </strong>
-                </div>
-                <div className="col-6">
-                  <span className="text-muted">{t('tripDetails.expectedOverspend')}</span>{' '}
-                  <strong className={budgetSummary.expectedOverspending > 0 ? 'text-danger' : 'text-success'}>
-                    {trip.currency} {formatNumber(budgetSummary.expectedOverspending, language)}
-                  </strong>
-                </div>
-              </div>
-            </Card>
-          )}
+          {budgetSummary && <SmartPredictorCard summary={budgetSummary} className="mt-3" />}
         </Col>
 
         <Col lg={6}>

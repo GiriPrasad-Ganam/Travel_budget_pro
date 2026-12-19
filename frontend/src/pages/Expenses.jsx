@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import ExpenseCard from '../components/ExpenseCard';
 import Loading from '../components/Loading';
 import { useAuth } from '../context/AuthContext';
-import { expensesApi, extractErrorMessage, receiptsApi, tripsApi } from '../services/api';
+import { budgetApi, expensesApi, extractErrorMessage, receiptsApi, tripsApi } from '../services/api';
 
 const CATEGORIES = [
   'Accommodation',
@@ -123,6 +123,11 @@ export default function Expenses() {
         setSuccess(t('expenses.addedSuccess'));
       }
       setForm((prev) => ({ ...prev, title: '', amount: '', description: '' }));
+      const affectedTripId = form.tripId;
+      if (affectedTripId) {
+        budgetApi.predict(affectedTripId).catch(() => {});
+        window.dispatchEvent(new CustomEvent('travelbudget:expenses-updated', { detail: { tripId: affectedTripId } }));
+      }
       loadAll();
     } catch (err) {
       setError(extractErrorMessage(err));
@@ -257,6 +262,10 @@ export default function Expenses() {
       });
       clearReceiptConfirmation();
       setSuccess(t('receiptReview.savedSuccess'));
+      if (receiptDraft.tripId) {
+        budgetApi.predict(receiptDraft.tripId).catch(() => {});
+        window.dispatchEvent(new CustomEvent('travelbudget:expenses-updated', { detail: { tripId: receiptDraft.tripId } }));
+      }
       loadAll();
     } catch (err) {
       setError(extractErrorMessage(err));
@@ -267,9 +276,14 @@ export default function Expenses() {
 
   const handleDelete = async (id) => {
     if (!window.confirm(t('expenses.confirmDelete'))) return;
+    const targetExp = expenses.find((x) => x.id === id);
     try {
       await expensesApi.remove(id);
       setExpenses((prev) => prev.filter((x) => x.id !== id));
+      if (targetExp?.tripId) {
+        budgetApi.predict(targetExp.tripId).catch(() => {});
+        window.dispatchEvent(new CustomEvent('travelbudget:expenses-updated', { detail: { tripId: targetExp.tripId } }));
+      }
     } catch (err) {
       setError(extractErrorMessage(err));
     }

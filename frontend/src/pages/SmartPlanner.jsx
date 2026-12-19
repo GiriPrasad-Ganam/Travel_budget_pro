@@ -108,6 +108,14 @@ export default function SmartPlanner() {
     if (loading) return;
     const activeForm = formOverride || form;
     setError('');
+    if (
+      activeForm.origin?.trim() &&
+      activeForm.destination?.trim() &&
+      activeForm.origin.trim().toLowerCase() === activeForm.destination.trim().toLowerCase()
+    ) {
+      setError(t('createTrip.sameLocationError'));
+      return;
+    }
     if (activeForm.tripType === 'round_trip') {
       if (!activeForm.endDate) {
         setError(t('planner.returnRequiredError'));

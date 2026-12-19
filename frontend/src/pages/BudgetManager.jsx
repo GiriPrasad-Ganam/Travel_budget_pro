@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, Card, Col, Form, Row, Spinner } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
 import BudgetCard from '../components/BudgetCard';
 import Loading from '../components/Loading';
+import SmartPredictorCard from '../components/SmartPredictorCard';
+import { useActiveTrip } from '../context/ActiveTripContext';
 import { useTheme } from '../context/ThemeContext';
 import { budgetApi, extractErrorMessage, tripsApi } from '../services/api';
 import { formatNumber } from '../utils/formatters';
@@ -34,22 +36,47 @@ function normalizeAllocationStrings(rawMap = {}) {
 export default function BudgetManager() {
   const { t } = useTranslation();
   const { language } = useTheme();
+  const { activeTripId, setActiveTripId } = useActiveTrip();
   const [trips, setTrips] = useState([]);
   const [selectedTripId, setSelectedTripId] = useState('');
   const [summary, setSummary] = useState(null);
   const [allocations, setAllocations] = useState({});
   const [loading, setLoading] = useState(true);
+  const [loadingSummary, setLoadingSummary] = useState(false);
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [error, setError] = useState('');
   const [savedMsg, setSavedMsg] = useState('');
+
+  const loadBudgetSummary = useCallback(async (tripId, preserveSummary = false) => {
+    if (!tripId) return;
+    setError('');
+    if (!preserveSummary) {
+      setLoadingSummary(true);
+    }
+    try {
+      const data = await budgetApi.getTripBudget(tripId);
+      setSummary(data);
+      setAllocations(normalizeAllocationStrings(data.categoryAllocations || {}));
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setLoadingSummary(false);
+    }
+  }, []);
 
   useEffect(() => {
     (async () => {
       try {
         const list = await tripsApi.list();
         setTrips(list);
-        if (list.length > 0) setSelectedTripId(list[0].id);
+        if (list.length > 0) {
+          const preferred =
+            activeTripId && list.some((tr) => tr.id === activeTripId)
+              ? activeTripId
+              : list[0].id;
+          setSelectedTripId(preferred);
+        }
       } catch (err) {
         setError(extractErrorMessage(err));
       } finally {
@@ -60,17 +87,28 @@ export default function BudgetManager() {
 
   useEffect(() => {
     if (!selectedTripId) return;
-    (async () => {
-      setError('');
-      try {
-        const data = await budgetApi.getTripBudget(selectedTripId);
-        setSummary(data);
-        setAllocations(normalizeAllocationStrings(data.categoryAllocations || {}));
-      } catch (err) {
-        setError(extractErrorMessage(err));
+    setSummary(null);
+    loadBudgetSummary(selectedTripId, false);
+  }, [selectedTripId, loadBudgetSummary]);
+
+  useEffect(() => {
+    if (!selectedTripId) return;
+    const handleExpenseChange = (evt) => {
+      const changedTripId = evt?.detail?.tripId;
+      if (!changedTripId || changedTripId === selectedTripId) {
+        loadBudgetSummary(selectedTripId, true);
       }
-    })();
-  }, [selectedTripId]);
+    };
+    const handleWindowFocus = () => {
+      loadBudgetSummary(selectedTripId, true);
+    };
+    window.addEventListener('travelbudget:expenses-updated', handleExpenseChange);
+    window.addEventListener('focus', handleWindowFocus);
+    return () => {
+      window.removeEventListener('travelbudget:expenses-updated', handleExpenseChange);
+      window.removeEventListener('focus', handleWindowFocus);
+    };
+  }, [selectedTripId, loadBudgetSummary]);
 
   const handleSaveAllocations = async (e) => {
     e.preventDefault();
@@ -142,7 +180,11 @@ export default function BudgetManager() {
         <Form.Select
           style={{ maxWidth: '280px' }}
           value={selectedTripId}
-          onChange={(e) => setSelectedTripId(e.target.value)}
+          onChange={(e) => {
+            const nextId = e.target.value;
+            setSelectedTripId(nextId);
+            setActiveTripId(nextId);
+          }}
         >
           {trips.map((tr) => (
             <option key={tr.id} value={tr.id}>{tr.tripName}</option>
@@ -153,7 +195,9 @@ export default function BudgetManager() {
       {error && <Alert variant="danger" dismissible onClose={() => setError('')}>{error}</Alert>}
       {savedMsg && <Alert variant="success" dismissible onClose={() => setSavedMsg('')}>{savedMsg}</Alert>}
 
-      {!summary ? (
+      {loadingSummary && !summary ? (
+        <Loading text={t('budgetManager.loadingText')} />
+      ) : !summary ? (
         <Alert variant="info">{t('budgetManager.createTripFirst')}</Alert>
       ) : (
         <>
@@ -162,37 +206,7 @@ export default function BudgetManager() {
               <BudgetCard summary={summary} />
             </Col>
             <Col lg={6}>
-              <Card className="card-modern p-3 h-100">
-                <h6 className="fw-bold mb-2">{t('budgetManager.predictorTitle')}</h6>
-                <p className="small text-muted mb-2">{summary.forecastMethod}</p>
-                <div className="row g-2 small">
-                  <div className="col-6">
-                    {t('budgetManager.avgDailySpend')}{' '}
-                    <strong>{summary.currency} {formatNumber(summary.dailyAverage, language)}</strong>
-                  </div>
-                  <div className="col-6">
-                    {t('budgetManager.daysTravelled')}{' '}
-                    <strong>
-                      {formatNumber(summary.daysTravelled, language)} /{' '}
-                      {formatNumber(summary.totalDays, language)}
-                    </strong>
-                  </div>
-                  <div className="col-6">
-                    {t('budgetManager.predictedFinal')}{' '}
-                    <strong>
-                      {summary.predictedFinalExpense !== null
-                        ? `${summary.currency} ${formatNumber(summary.predictedFinalExpense, language)}`
-                        : t('common.notAvailable')}
-                    </strong>
-                  </div>
-                  <div className="col-6">
-                    {t('budgetManager.expectedOverspend')}{' '}
-                    <strong className={summary.expectedOverspending > 0 ? 'text-danger' : 'text-success'}>
-                      {summary.currency} {formatNumber(summary.expectedOverspending, language)}
-                    </strong>
-                  </div>
-                </div>
-              </Card>
+              <SmartPredictorCard summary={summary} />
             </Col>
           </Row>
 

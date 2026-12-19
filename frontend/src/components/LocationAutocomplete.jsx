@@ -50,6 +50,7 @@ export default function LocationAutocomplete({
 
   const timerRef = useRef(null);
   const abortRef = useRef(null);
+  const requestSeqRef = useRef(0);
   const wrapperRef = useRef(null);
   const itemRefs = useRef([]);
 
@@ -132,11 +133,12 @@ export default function LocationAutocomplete({
     setOpen(true);
 
     timerRef.current = setTimeout(async () => {
+      const seq = ++requestSeqRef.current;
       const controller = new AbortController();
       abortRef.current = controller;
       try {
         const res = await locationsApi.search(trimmed, limit, controller.signal);
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || seq !== requestSeqRef.current) return;
         const list = Array.isArray(res?.results) ? res.results : [];
         setCachedResults(cacheKey, list);
         setSuggestions(list);
@@ -147,7 +149,8 @@ export default function LocationAutocomplete({
         if (
           err?.name === 'CanceledError' ||
           err?.code === 'ERR_CANCELED' ||
-          controller.signal.aborted
+          controller.signal.aborted ||
+          seq !== requestSeqRef.current
         ) {
           return;
         }
@@ -155,7 +158,7 @@ export default function LocationAutocomplete({
         setError(extractErrorMessage(err) || t('locations.searchError'));
         setOpen(true);
       } finally {
-        if (!controller.signal.aborted) {
+        if (!controller.signal.aborted && seq === requestSeqRef.current) {
           setLoading(false);
         }
       }

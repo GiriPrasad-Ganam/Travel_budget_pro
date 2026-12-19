@@ -31,11 +31,17 @@ app = FastAPI(
 DEFAULT_ALLOWED_ORIGINS = (
     "http://localhost:5173,"
     "http://127.0.0.1:5173,"
-    "https://travel-budget-pro.vercel.app"
+    "https://travel-budget-pro.vercel.app,"
+    "https://travelbudget-pro-8c5f0.web.app,"
+    "https://travelbudget-pro-8c5f0.firebaseapp.com"
 )
 raw_origins = os.getenv("ALLOWED_ORIGINS", DEFAULT_ALLOWED_ORIGINS)
 allowed_origins = [origin.strip().rstrip("/") for origin in raw_origins.split(",") if origin.strip()]
-for default_origin in ("https://travel-budget-pro.vercel.app",):
+for default_origin in (
+    "https://travel-budget-pro.vercel.app",
+    "https://travelbudget-pro-8c5f0.web.app",
+    "https://travelbudget-pro-8c5f0.firebaseapp.com",
+):
     if default_origin not in allowed_origins:
         allowed_origins.append(default_origin)
 frontend_url = os.getenv("FRONTEND_URL", "").strip().rstrip("/")

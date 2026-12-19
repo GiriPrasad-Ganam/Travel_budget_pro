@@ -1,7 +1,8 @@
 """Budget management, predictor, and alert routes."""
 
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, HTTPException, status
+from typing import Optional
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.dependencies import get_current_user, get_db, get_user_profile
 from app.schemas.budget_schema import BudgetAllocationsUpdate
@@ -14,6 +15,7 @@ router = APIRouter(tags=["Budget"])
 @router.get("/api/budget/{trip_id}")
 def get_trip_budget(
     trip_id: str,
+    referenceDate: Optional[str] = Query(default=None, description="Caller local date (YYYY-MM-DD)"),
     user: dict = Depends(get_current_user),
     db=Depends(get_db),
 ):
@@ -28,6 +30,7 @@ def get_trip_budget(
         expenses,
         thresholds=profile.get("alertThresholds"),
         notification_prefs=profile.get("notificationPreferences"),
+        reference_date=referenceDate,
     )
     notification_service.sync_trip_notifications(db, user["uid"], trip_id, summary["alerts"])
     return summary
@@ -76,6 +79,7 @@ def reset_trip_allocations(
 @router.get("/api/predict/{trip_id}")
 def predict_trip_budget(
     trip_id: str,
+    referenceDate: Optional[str] = Query(default=None, description="Caller local date (YYYY-MM-DD)"),
     user: dict = Depends(get_current_user),
     db=Depends(get_db),
 ):
@@ -90,6 +94,7 @@ def predict_trip_budget(
         expenses,
         thresholds=profile.get("alertThresholds"),
         notification_prefs=profile.get("notificationPreferences"),
+        reference_date=referenceDate,
     )
 
 

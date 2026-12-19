@@ -180,9 +180,10 @@ def test_photon_location_search_caching_empty_and_error(monkeypatch):
 
         def get(self, url, params=None):
             calls.append((url, dict(params or {})))
-            if params and params.get("q") == "NoMatchPlaceXYZ":
+            query_val = (params or {}).get("q") or (params or {}).get("name")
+            if query_val == "NoMatchPlaceXYZ":
                 return type("Empty", (), {"raise_for_status": lambda s: None, "json": lambda s: {"features": []}})()
-            if params and params.get("q") == "TimeoutPlace":
+            if query_val == "TimeoutPlace":
                 raise httpx.TimeoutException("timed out")
             return FakeResp()
 
@@ -321,3 +322,98 @@ def test_trip_coordinates_persistence_same_location_validation_and_legacy_compat
         assert legacy_res.status_code == 201
         assert legacy_res.json()["originLat"] is None
         assert legacy_res.json()["destinationLat"] is None
+
+
+def test_location_provider_fallbacks_when_photon_fails(monkeypatch):
+    location_provider.clear_location_cache()
+    fake_db = _FakeFirestore()
+    attempted_urls = []
+
+    class FakeHttpClient:
+        def __init__(self, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def get(self, url, params=None):
+            attempted_urls.append(url)
+            if "photon.komoot.io" in url:
+                raise httpx.ConnectError("photon blocked or unreachable")
+            if "nominatim.openstreetmap.org" in url:
+                # Simulate Nominatim also temporarily unavailable on cloud host for 'Goa'
+                if (params or {}).get("q") == "Goa":
+                    raise httpx.ConnectError("nominatim unreachable")
+                return type(
+                    "NomResp",
+                    (),
+                    {
+                        "raise_for_status": lambda s: None,
+                        "json": lambda s: [
+                            {
+                                "osm_type": "relation",
+                                "osm_id": 7888990,
+                                "name": "Mumbai",
+                                "display_name": "Mumbai, Maharashtra, India",
+                                "lat": "19.054999",
+                                "lon": "72.869204",
+                                "type": "city",
+                                "address": {
+                                    "city": "Mumbai",
+                                    "state": "Maharashtra",
+                                    "country": "India",
+                                },
+                            }
+                        ],
+                    },
+                )()
+            # Open-Meteo fallback succeeds
+            return type(
+                "OmResp",
+                (),
+                {
+                    "raise_for_status": lambda s: None,
+                    "json": lambda s: {
+                        "results": [
+                            {
+                                "id": 1271157,
+                                "name": "Goa",
+                                "latitude": 15.3333,
+                                "longitude": 74.0833,
+                                "admin1": "Goa",
+                                "country": "India",
+                                "feature_code": "ADM1",
+                            }
+                        ]
+                    },
+                },
+            )()
+
+    monkeypatch.setattr(location_provider.httpx, "Client", FakeHttpClient)
+
+    with _override_auth_and_db(fake_db):
+        # Case 1: Photon fails -> Nominatim fallback succeeds for Mumbai
+        r1 = client.get("/api/locations/search", params={"q": "Mumbai", "limit": 7})
+        assert r1.status_code == 200
+        b1 = r1.json()
+        assert b1["provider"] == "nominatim"
+        assert b1["results"][0]["name"] == "Mumbai"
+        assert b1["results"][0]["state"] == "Maharashtra"
+        assert b1["results"][0]["country"] == "India"
+        assert b1["results"][0]["lat"] == 19.054999
+
+        # Case 2: Both Photon & Nominatim fail -> Open-Meteo fallback succeeds for Goa
+        r2 = client.get("/api/locations/search", params={"q": "Goa", "limit": 7})
+        assert r2.status_code == 200
+        b2 = r2.json()
+        assert b2["provider"] == "open-meteo"
+        assert b2["results"][0]["name"] == "Goa"
+        assert b2["results"][0]["country"] == "India"
+        assert b2["results"][0]["lat"] == 15.3333
+
+    assert any("photon.komoot.io" in u for u in attempted_urls)
+    assert any("nominatim.openstreetmap.org" in u for u in attempted_urls)
+    assert any("open-meteo.com" in u for u in attempted_urls)

@@ -74,3 +74,35 @@ def compute_trip_days(
     else:
         days_travelled = (ref - start).days + 1
     return total_days, days_travelled
+
+
+def safe_compute_trip_days(
+    start_date: Optional[str],
+    end_date: Optional[str] = None,
+    today: Optional[date] = None,
+) -> tuple[int, int, str, Optional[str]]:
+    """Safely return (total_days, days_travelled, trip_phase, date_error) without raising."""
+    if not start_date:
+        return 0, 0, "invalid_dates", "Trip start date is missing."
+    try:
+        start = parse_iso_date(str(start_date).strip())
+    except ValueError:
+        return 0, 0, "invalid_dates", "Trip start date is invalid."
+
+    end: Optional[date] = None
+    if end_date:
+        try:
+            end = parse_iso_date(str(end_date).strip())
+        except ValueError:
+            return 0, 0, "invalid_dates", "Trip end date is invalid."
+        if end < start:
+            return 0, 0, "invalid_dates", "Trip end date is earlier than start date."
+
+    effective_end = end or start
+    total_days = max(1, (effective_end - start).days + 1)
+    ref = today or date.today()
+    if ref < start:
+        return total_days, 0, "future", None
+    if ref > effective_end:
+        return total_days, total_days, "completed", None
+    return total_days, (ref - start).days + 1, "ongoing", None

@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { getFirebaseIdToken } from './firebaseAuth';
+import { getLocalIsoDate } from '../utils/formatters';
 
 const rawApiBase = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
 const API_BASE_URL = String(rawApiBase).trim().replace(/\/+$/, '');
@@ -61,7 +62,7 @@ export const placesApi = {
 export const locationsApi = {
   search: (q, limit = 7, signal) =>
     api
-      .get('/api/locations/search', { params: { q, limit }, signal, timeout: 12000 })
+      .get('/api/locations/search', { params: { q, limit }, signal, timeout: 30000 })
       .then((r) => r.data),
 };
 
@@ -73,12 +74,14 @@ export const expensesApi = {
 };
 
 export const budgetApi = {
-  getTripBudget: (tripId) => api.get(`/api/budget/${tripId}`).then((r) => r.data),
+  getTripBudget: (tripId, referenceDate = getLocalIsoDate()) =>
+    api.get(`/api/budget/${tripId}`, { params: { referenceDate } }).then((r) => r.data),
   updateAllocations: (tripId, allocations) =>
     api.put(`/api/budget/${tripId}/allocations`, { allocations }).then((r) => r.data),
   resetAllocations: (tripId) =>
     api.post(`/api/budget/${tripId}/allocations/reset`).then((r) => r.data),
-  predict: (tripId) => api.get(`/api/predict/${tripId}`).then((r) => r.data),
+  predict: (tripId, referenceDate = getLocalIsoDate()) =>
+    api.get(`/api/predict/${tripId}`, { params: { referenceDate } }).then((r) => r.data),
   notifications: () => api.get('/api/notifications').then((r) => r.data),
 };
 
